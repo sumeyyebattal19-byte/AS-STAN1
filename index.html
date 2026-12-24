@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -21,6 +22,9 @@
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-sky-50 via-emerald-50/70 to-amber-50/70 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
+
+  <!-- HAFİF BİLDİRİM TOAST KUTUSU (alert yerine) -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900/95 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl border border-slate-700/50 dark:border-slate-200 max-w-[90vw] text-center transition-all"></div>
 
   <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
 
@@ -67,10 +71,48 @@
       </div>
     </section>
 
+    <!-- YENİ: GÜNÜN YEMEK MENÜSÜ & TARİFLERİ (TAM GENİŞLİK) -->
+    <section class="rounded-3xl bg-white/90 dark:bg-slate-900/90 border border-orange-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-11 h-11 rounded-2xl bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-300 flex items-center justify-center text-xl shrink-0">🍽️</span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-bold">Günün Yemek Menüsü</h2>
+              <span id="menuCategoryBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-200"></span>
+            </div>
+            <p id="menuSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="cycleMenuBtn" class="px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 dark:bg-orange-900/40 text-orange-900 dark:text-orange-200 text-xs font-semibold transition">
+            Menüyü Değiştir ↻
+          </button>
+          <button id="toggleRecipeBtn" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 dark:bg-slate-800 text-sky-900 dark:text-slate-200 text-xs font-semibold transition">
+            Tarifi Göster
+          </button>
+          <button id="menuToTaskBtn" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/50 text-xs font-semibold transition">
+            Alışverişe / Göreve Ekle
+          </button>
+          <button id="toggleMenuDoneBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+            Yapıldı
+          </button>
+        </div>
+      </div>
+
+      <!-- 3'LÜ MENÜ ÖZET KARTLARI -->
+      <div id="menuSummaryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+      <!-- AÇILIR/KAPANIR TARİF PANELİ -->
+      <div id="menuRecipePanel" class="hidden pt-2 border-t border-orange-100 dark:border-slate-800 space-y-3">
+        <div id="menuRecipeContent" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
     <!-- ANA TEK EKRAN IZGARASI -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-      <!-- SOL KOLON (7): GÖREVLER + MAİL TAKİBİ -->
+      <!-- SOL KOLON (7): GÖREVLER + NAMAZ + MAİL TAKİBİ -->
       <div class="lg:col-span-7 space-y-4">
 
         <!-- GÖREVLER -->
@@ -228,6 +270,16 @@
     const KEY = 'sumeyya_tek_ekran_v1';
     const todayStr = new Date().toISOString().split('T')[0];
 
+    // Toast bildirimi (alert() kullanmadan)
+    let toastTimeout = null;
+    const showToast = (msg) => {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 3200);
+    };
+
     const QUOTES = [
       'Bugün her şeyi mükemmel yapmak zorunda değilsin; küçük bir adım bile yeter.',
       'Dikkatini nereye verirsen, enerjin orada büyür.',
@@ -261,6 +313,204 @@
       { title: 'Resim & Hikaye Kartı Günü', desc: 'Haftanın en güzel anını çizip küçük bir hikaye yazın.' }
     ];
 
+    // 7 günlük pratik ev yemeği menüleri ve detaylı tarifleri
+    const DAILY_MENUS = [
+      {
+        name: 'Pratik & Kremalı Sofra',
+        category: 'Hızlı Akşam',
+        items: [
+          {
+            role: 'Çorba',
+            icon: '🥣',
+            title: 'Mercimek Çorbası',
+            ingredients: ['1 su bardağı kırmızı mercimek', '1 adet havuç', '1 küçük patates', '1 yemek kaşığı tereyağı', '1 yemek kaşığı un', '6 su bardağı sıcak su', 'Tuz, kimyon, nane'],
+            steps: ['Yıkanmış mercimek, doğranmış havuç ve patatesi tencerede su ile yumuşayana kadar haşlayın.', 'Blenderdan geçirip pürüzsüz kıvama getirin.', 'Ayrı küçük tavada tereyağında un ve baharatları hafifçe kokutarak çorbaya ekleyin.', '5 dakika daha kaynatıp sıcak servis edin.']
+          },
+          {
+            role: 'Ana Yemek',
+            icon: '🍝',
+            title: 'Kremalı Mantarlı Makarna (Soğansız & Sarımsaksız)',
+            ingredients: ['1 paket makarna (penne veya tagliatelle)', '400 g kültür mantarı', '200 ml sıvı krema', '2 yemek kaşığı zeytinyağı', '1 yemek kaşığı tereyağı', 'Tuz, karabiber', 'İsteğe bağlı rendelenmiş kaşar'],
+            steps: ['Makarnayı bol tuzlu suda dişe gelir (al dente) kıvamda haşlayıp yarım çay bardağı suyundan ayırarak süzün.', 'Geniş tavada zeytinyağı ve tereyağını ısıtıp dilimlenmiş mantarları yüksek ateşte suyunu çekene kadar soteleyin.', 'Krema, tuz ve karabiberi ekleyip 2 dakika kısık ateşte bağlayın.', 'Süzülmüş makarnayı ve gerekirse biraz makarna suyunu ekleyip karıştırın.']
+          },
+          {
+            role: 'Yan Lezzet / Salata',
+            icon: '🥗',
+            title: 'Mevsim Salatası',
+            ingredients: ['Kıvırcık veya göbek marul', '1 adet havuç', 'Yarım demet roka veya maydanoz', '1 adet domates veya salatalık', 'Zeytinyağı, limon suyu, tuz'],
+            steps: ['Yeşillikleri iyice yıkayıp kurulayarak iri doğrayın.', 'Havucu rendeleyin, domates veya salatalığı dilimleyin.', 'Servis etmeden hemen önce zeytinyağı, limon ve tuz gezdirip harmanlayın.']
+          }
+        ]
+      },
+      {
+        name: 'Geleneksel Ev Sofrası',
+        category: 'Anne Eli',
+        items: [
+          {
+            role: 'Çorba',
+            icon: '🥣',
+            title: 'Tarhana Çorbası',
+            ingredients: ['3 yemek kaşığı ev tarhanası', '5 su bardağı su (veya et/tavuk suyu)', '1 yemek kaşığı tereyağı', '1 tatlı kaşığı domates salçası', 'Tuz, kuru nane'],
+            steps: ['Tarhanayı 1 bardak soğuk suyla karıştırıp 10 dakika yumuşatın.', 'Tencerede tereyağı ve salçayı kısa süre kavurup kalan suyu ekleyin.', 'Yumuşayan tarhanayı sürekli karıştırarak tencereye dökün.', 'Kaynayana kadar karıştırıp tuz ve nane ile 5 dakika pişirin.']
+          },
+          {
+            role: 'Ana Yemek',
+            icon: '🫑',
+            title: 'Patlıcan & Biber Dolması',
+            ingredients: ['4 adet dolmalık biber, 3 adet küçük patlıcan', '1 su bardağı pirinç', '1 yemek kaşığı domates salçası', 'Yarım demet maydanoz', '1 çay bardağı zeytinyağı', 'Tuz, karabiber, nane, kimyon'],
+            steps: ['Biberlerin ve patlıcanların içini oyup yıkayın.', 'Yıkanmış pirinç, salça, doğranmış maydanoz, zeytinyağı ve baharatlarla iç harcı hazırlayın.', 'Sebzeleri ağızlarında biraz boşluk kalacak şekilde doldurup tencereye dizin.', 'Yarılarına gelecek kadar sıcak su ve biraz zeytinyağı ekleyip kısık ateşte pişirin.']
+          },
+          {
+            role: 'Yan Lezzet / Salata',
+            icon: '🥒',
+            title: 'Cacık',
+            ingredients: ['1 kase yoğurt', '2 adet salatalık', '1 su bardağı soğuk su', '1 tatlı kaşığı kuru nane', 'Tuz, 1 yemek kaşığı zeytinyağı'],
+            steps: ['Salatalıkları rendeleyin veya minik küpler halinde doğrayın.', 'Yoğurdu tuz ve soğuk suyla pürüzsüzleşene kadar çırpın.', 'Salatalık ve naneyi ekleyip karıştırın, üzerine zeytinyağı gezdirin.']
+          }
+        ]
+      },
+      {
+        name: 'Fırında Renkli Menü',
+        category: 'Besleyici',
+        items: [
+          {
+            role: 'Çorba',
+            icon: '🥣',
+            title: 'Ezogelin Çorbası',
+            ingredients: ['1 çay bardağı kırmızı mercimek', '2 yemek kaşığı bulgur', '2 yemek kaşığı pirinç', '1 yemek kaşığı domates salçası', '1 yemek kaşığı tereyağı', '6 su bardağı sıcak su', 'Tuz, nane, pul biber'],
+            steps: ['Mercimek, pirinç ve bulguru yıkayıp sıcak suyla tencereye alın.', 'Bakliyatlar yumuşayana kadar yaklaşık 20 dakika pişirin.', 'Ayrı tavada tereyağında salça ve baharatları kavurup çorbaya ekleyin.', 'Birkaç taşım daha kaynatıp sıcak servis edin.']
+          },
+          {
+            role: 'Ana Yemek',
+            icon: '🍗',
+            title: 'Fırında Tavuk & Sebze',
+            ingredients: ['4 adet tavuk but veya baget', '2 adet patates', '2 adet havuç', '1 adet kırmızı biber', '3 yemek kaşığı zeytinyağı', '1 yemek kaşığı yoğurt', 'Tuz, kekik, toz kırmızı biber'],
+            steps: ['Zeytinyağı, yoğurt ve baharatları geniş bir kapta karıştırın.', 'Tavukları ve iri doğranmış sebzeleri sosla iyice harmanlayın.', 'Yağlı kağıt serili tepsiye yayıp 190°C fırında yaklaşık 40-45 dakika kızarana kadar pişirin.']
+          },
+          {
+            role: 'Yan Lezzet / Salata',
+            icon: '🍚',
+            title: 'Bulgur Pilavı',
+            ingredients: ['1 su bardağı pilavlık bulgur', '1 adet domates (rendelenmiş)', '1 yemek kaşığı tereyağı', '1 yemek kaşığı zeytinyağı', '2 su bardağı sıcak su', 'Tuz'],
+            steps: ['Yağları tencerede eritip rendelenmiş domatesi 2-3 dakika soteleyin.', 'Yıkanmış bulguru ekleyip birkaç dakika kavurun.', 'Sıcak su ve tuzu ekleyip kapağını kapatın, kısık ateşte suyunu çekene kadar pişirin.']
+          }
+        ]
+      },
+      {
+        name: 'Hafif & Çay Saati Tadında',
+        category: 'Sütlü & Ferah',
+        items: [
+          {
+            role: 'Çorba',
+            icon: '🥣',
+            title: 'Yayla Çorbası',
+            ingredients: ['1 çay bardağı pirinç', '1 su bardağı yoğurt', '1 adet yumurta sarısı', '1,5 yemek kaşığı un', '1 yemek kaşığı tereyağı', '6 su bardağı su', 'Kuru nane, tuz'],
+            steps: ['Pirinci suyla yumuşayana kadar haşlayın.', 'Ayrı kapta yoğurt, yumurta sarısı ve unu çırpın; haşlama suyundan 1 kepçe alıp ılıştırın.', 'Terbiyeyi karıştırarak tencereye dökün ve kaynayana kadar bırakmayın.', 'Üzerine tereyağında kızdırılmış nane ve tuz ekleyip servis edin.']
+          },
+          {
+            role: 'Ana Yemek',
+            icon: '🧆',
+            title: 'Mercimek Köftesi',
+            ingredients: ['1 su bardağı kırmızı mercimek', '1,5 su bardağı ince bulgur', '1 yemek kaşığı domates ve biber salçası', 'Yarım çay bardağı zeytinyağı', 'Yarım demet maydanoz, taze soğan', 'Limon suyu, kimyon, tuz'],
+            steps: ['Mercimeği 3 bardak suyla haşlayıp suyunu çekince üzerine bulguru ekleyin, kapağını kapatıp demlendirin.', 'Salça ve zeytinyağını küçük tavada 2 dakika ısıtıp karışıma ekleyin.', 'Yeşillik, limon ve baharatlarla yoğurup şekil verin.']
+          },
+          {
+            role: 'Yan Lezzet / Salata',
+            icon: '🥗',
+            title: 'Arpa Şehriye Salatası',
+            ingredients: ['1 su bardağı arpa şehriye', '1 çay bardağı haşlanmış mısır', '3-4 adet kornişon turşu', 'Yarım demet dereotu veya maydanoz', 'Zeytinyağı, limon, tuz'],
+            steps: ['Arpa şehriyeyi tuzlu suda haşlayıp süzün ve soğumaya bırakın.', 'Doğranmış turşu, mısır ve yeşillikleri ekleyin.', 'Zeytinyağı, limon ve tuz ile tatlandırıp servis edin.']
+          }
+        ]
+      },
+      {
+        name: 'Kış Sebzeli Sofra',
+        category: 'Sıcacık',
+        items: [
+          {
+            role: 'Çorba',
+            icon: '🥣',
+            title: 'Domates Çorbası',
+            ingredients: ['4 adet olgun domates (veya 2 su bardağı domates rendesi)', '1,5 yemek kaşığı tereyağı', '2 yemek kaşığı un', '4 su bardağı sıcak su', 'Yarım çay bardağı süt', 'Tuz, karabiber'],
+            steps: ['Tereyağında unu kokusu çıkana kadar kavurun.', 'Domates rendesini ekleyip birkaç dakika karıştırarak pişirin.', 'Sıcak suyu döküp kaynatın, pürüzsüz olması için blenderdan geçirin.', 'Sütü ve baharatları ekleyip 2 dakika daha pişirin.']
+          },
+          {
+            role: 'Ana Yemek',
+            icon: '🥦',
+            title: 'Kıymalı Karnabahar',
+            ingredients: ['1 küçük karnabahar', '250 g kıyma', '1 yemek kaşığı domates salçası', '2 yemek kaşığı zeytinyağı', '1,5 su bardağı sıcak su', 'Tuz, karabiber, toz biber'],
+            steps: ['Karnabaharı çiçeklerine ayırıp yıkayın.', 'Tencerede kıymayı zeytinyağında kavurup salçayı ekleyin.', 'Karnabaharları ve sıcak suyu ilave edip baharatlarını ayarlayın.', 'Kapağı kapalı olarak karnabaharlar yumuşayana kadar pişirin.']
+          },
+          {
+            role: 'Yan Lezzet / Salata',
+            icon: '🥣',
+            title: 'Ev Yoğurdu',
+            ingredients: ['1 kase ev yoğurdu', 'İsteğe bağlı bir tutam dereotu veya zeytinyağı'],
+            steps: ['Yemeğin yanında oda sıcaklığına yakın servis edin.']
+          }
+        ]
+      },
+      {
+        name: 'Çocukların Favorisi',
+        category: 'Sevilen Klasik',
+        items: [
+          {
+            role: 'Çorba',
+            icon: '🥣',
+            title: 'Tel Şehriye Çorbası',
+            ingredients: ['1 çay bardağı tel şehriye', '1 yemek kaşığı tereyağı', '1 tatlı kaşığı salça', '5 su bardağı sıcak su (veya tavuk suyu)', 'Tuz, kuru nane'],
+            steps: ['Tereyağında salçayı hafifçe kavurup sıcak suyu ekleyin.', 'Su kaynayınca tel şehriyeyi dökün.', 'Şehriyeler yumuşayana kadar 8-10 dakika pişirip nane ve tuz ekleyin.']
+          },
+          {
+            role: 'Ana Yemek',
+            icon: '🥔',
+            title: 'Ev Köftesi & Patates Püresi',
+            ingredients: ['400 g kıyma', '3 yemek kaşığı galeta unu', '1 yumurta', 'Tuz, kimyon, karabiber', 'Püre için: 3 patates, 1 yemek kaşığı tereyağı, yarım çay bardağı süt'],
+            steps: ['Kıyma, galeta unu, yumurta ve baharatları yoğurup şekil verin, tavada veya fırında pişirin.', 'Patatesleri haşlayıp sıcakken tereyağı, süt ve tuz ile ezerek püre haline getirin.', 'Köfteleri püreyi taban yaparak servis edin.']
+          },
+          {
+            role: 'Yan Lezzet / Salata',
+            icon: '🥒',
+            title: 'Kabak Yoğurtlama',
+            ingredients: ['2 adet kabak', '2 yemek kaşığı zeytinyağı', '1 kase süzme veya normal yoğurt', 'Tuz, dereotu'],
+            steps: ['Rendelenmiş kabakları zeytinyağında suyunu çekene kadar soteleyin.', 'Ilınınca tuzlu yoğurt ve ince kıyılmış dereotu ile karıştırıp servis edin.']
+          }
+        ]
+      },
+      {
+        name: 'Bereketli Pazar Sofrası',
+        category: 'Klasik Lezzet',
+        items: [
+          {
+            role: 'Çorba',
+            icon: '🥣',
+            title: 'Tavuk Suyu Çorbası',
+            ingredients: ['1 su bardağı didiklenmiş haşlanmış tavuk', '4 yemek kaşığı arpa veya tel şehriye', '5 su bardağı tavuk suyu', '1 yemek kaşığı un', '1 yemek kaşığı tereyağı', 'Limon suyu, tuz, maydanoz'],
+            steps: ['Tereyağında unu hafifçe çevirip ılık tavuk suyunu ekleyin.', 'Kaynayınca şehriye ve didiklenmiş tavuğu ilave edin.', 'Şehriyeler yumuşayınca tuz, biraz limon suyu ve ince maydanozla servis edin.']
+          },
+          {
+            role: 'Ana Yemek',
+            icon: '🫘',
+            title: 'Etli veya Sade Nohut Yemeği',
+            ingredients: ['2 su bardağı haşlanmış nohut (veya akşamdan ıslatılmış)', '1 yemek kaşığı domates salçası', '2 yemek kaşığı zeytinyağı', '3 su bardağı sıcak su', 'Tuz, kimyon, kırmızı toz biber'],
+            steps: ['Tencerede zeytinyağında salçayı kokusu çıkana kadar kavurun.', 'Haşlanmış nohutları ekleyip birkaç dakika çevirin.', 'Sıcak su ve baharatları ekleyip kısık ateşte kıvam alana kadar 20 dakika pişirin.']
+          },
+          {
+            role: 'Yan Lezzet / Salata',
+            icon: '🍚',
+            title: 'Şehriyeli Pirinç Pilavı',
+            ingredients: ['1 su bardağı baldo pirinç', '2 yemek kaşığı arpa şehriye', '1,5 yemek kaşığı tereyağı', '1,5 su bardağı sıcak su', 'Tuz, 2-3 damla limon suyu'],
+            steps: ['Tereyağında şehriyeyi altın rengi olana kadar kavurun.', 'Yıkanıp süzülmüş pirinci ekleyip 2-3 dakika şeffaflaşana kadar çevirin.', 'Sıcak su, tuz ve limon damlasını ekleyip kapağını kapatın; kısık ateşte suyunu çekince demlendirin.']
+          }
+        ]
+      }
+    ];
+
+    const getDefaultMenuIdx = () => {
+      const d = new Date();
+      return d.getDay() % DAILY_MENUS.length;
+    };
+
     const defaults = {
       theme: 'light',
       quoteIdx: 0,
@@ -280,7 +530,10 @@
       yogaDone: { 1: true, 2: true },
       weekendIdx: 0,
       weekendDay: 'Pazar',
-      weekendDone: false
+      weekendDone: false,
+      menuIdxByDate: {},
+      menuDoneByDate: {},
+      recipeOpen: false
     };
 
     let state = (() => {
@@ -335,6 +588,109 @@
       const idea = WEEKEND_IDEAS[state.weekendIdx % WEEKEND_IDEAS.length];
       state.tasks.unshift({ id: Date.now(), title: `${state.weekendDay} Etkinliği: ${idea.title}`, time: '11:00', done: false });
       save(); renderTasks();
+      showToast('Hafta sonu etkinliği görevlere eklendi ✓');
+    });
+
+    // YEMEK MENÜSÜ & TARİFLER
+    const getCurrentMenuIdx = () => {
+      if (!state.menuIdxByDate) state.menuIdxByDate = {};
+      if (typeof state.menuIdxByDate[todayStr] === 'number') {
+        return state.menuIdxByDate[todayStr] % DAILY_MENUS.length;
+      }
+      return getDefaultMenuIdx();
+    };
+
+    const renderMenu = () => {
+      const idx = getCurrentMenuIdx();
+      const menu = DAILY_MENUS[idx];
+      const isDone = !!(state.menuDoneByDate && state.menuDoneByDate[todayStr]);
+
+      document.getElementById('menuCategoryBadge').textContent = menu.category;
+      document.getElementById('menuSubtitle').textContent = `${menu.name} · ${menu.items.map(i => i.title).join(' + ')}`;
+
+      const doneBtn = document.getElementById('toggleMenuDoneBtn');
+      doneBtn.textContent = isDone ? 'Yapıldı ✓' : 'Yapıldı';
+      doneBtn.className = isDone
+        ? 'px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-semibold transition'
+        : 'px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition';
+
+      const recipeBtn = document.getElementById('toggleRecipeBtn');
+      const recipePanel = document.getElementById('menuRecipePanel');
+      recipeBtn.textContent = state.recipeOpen ? 'Tarifi Gizle ▲' : 'Tarifi Göster';
+      recipePanel.classList.toggle('hidden', !state.recipeOpen);
+
+      // 3'lü özet kartlar
+      const summaryGrid = document.getElementById('menuSummaryGrid');
+      summaryGrid.innerHTML = '';
+      menu.items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-2xl border transition ${isDone ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200/70 dark:border-emerald-800/40' : 'bg-orange-50/60 dark:bg-slate-800/80 border-orange-100 dark:border-slate-700'}`;
+        card.innerHTML = `
+          <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300">
+            <span>${item.icon}</span>
+            <span>${item.role}</span>
+          </div>
+          <div class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1 ${isDone ? 'line-through opacity-75' : ''}">${item.title}</div>
+        `;
+        summaryGrid.appendChild(card);
+      });
+
+      // Açılır tarif içerikleri
+      const recipeContent = document.getElementById('menuRecipeContent');
+      recipeContent.innerHTML = '';
+      menu.items.forEach(item => {
+        const box = document.createElement('div');
+        box.className = 'p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-2.5';
+        const ingHtml = item.ingredients.map(ing => `<li class="text-xs text-slate-600 dark:text-slate-300">• ${ing}</li>`).join('');
+        const stepHtml = item.steps.map((st, i) => `<li class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"><span class="font-bold text-orange-600 dark:text-orange-400">${i + 1}.</span> ${st}</li>`).join('');
+        box.innerHTML = `
+          <div class="flex items-center gap-2 border-b border-slate-200/70 dark:border-slate-700 pb-2">
+            <span class="text-base">${item.icon}</span>
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">${item.role}</p>
+              <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">${item.title}</h3>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Malzemeler</p>
+            <ul class="space-y-0.5">${ingHtml}</ul>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Yapılışı</p>
+            <ol class="space-y-1">${stepHtml}</ol>
+          </div>
+        `;
+        recipeContent.appendChild(box);
+      });
+    };
+
+    document.getElementById('cycleMenuBtn').addEventListener('click', () => {
+      if (!state.menuIdxByDate) state.menuIdxByDate = {};
+      if (!state.menuDoneByDate) state.menuDoneByDate = {};
+      const nextIdx = (getCurrentMenuIdx() + 1) % DAILY_MENUS.length;
+      state.menuIdxByDate[todayStr] = nextIdx;
+      state.menuDoneByDate[todayStr] = false;
+      save(); renderMenu();
+      showToast(`Yeni menü seçildi: ${DAILY_MENUS[nextIdx].name}`);
+    });
+
+    document.getElementById('toggleRecipeBtn').addEventListener('click', () => {
+      state.recipeOpen = !state.recipeOpen;
+      save(); renderMenu();
+    });
+
+    document.getElementById('toggleMenuDoneBtn').addEventListener('click', () => {
+      if (!state.menuDoneByDate) state.menuDoneByDate = {};
+      state.menuDoneByDate[todayStr] = !state.menuDoneByDate[todayStr];
+      save(); renderMenu();
+    });
+
+    document.getElementById('menuToTaskBtn').addEventListener('click', () => {
+      const menu = DAILY_MENUS[getCurrentMenuIdx()];
+      const summary = menu.items.map(i => i.title).join(', ');
+      state.tasks.unshift({ id: Date.now(), title: `Yemek Hazırlığı: ${summary}`, time: '16:00', done: false });
+      save(); renderTasks();
+      showToast('Menü hazırlığı Günün Akışı listesine eklendi ✓');
     });
 
     // Görevler
@@ -455,7 +811,7 @@
       } catch {}
       const msg = '💧 Su içme vakti Sümeyya! Bir bardak su ile tazelen.';
       if ('Notification' in window && Notification.permission === 'granted') new Notification('Su Hatırlatması', { body: msg });
-      else alert(msg);
+      else showToast(msg);
     };
     const startWaterAlarm = () => {
       clearInterval(alarmInt); clearInterval(tickInt);
@@ -537,6 +893,7 @@
     applyTheme();
     renderQuote();
     renderWeekend();
+    renderMenu();
     renderTasks();
     renderPrayers();
     renderMails();
@@ -547,3 +904,4 @@
   </script>
 </body>
 </html>
+```
