@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sümeyya — Tek Ekran Ajanda</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-50 via-emerald-50/70 to-amber-50/70 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
+
+  <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
+
+    <!-- ÜST KARŞILAMA -->
+    <header class="rounded-3xl bg-white/90 dark:bg-slate-900/90 border border-sky-100 dark:border-slate-800 shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-2">
+          <span>✨ Tek Ekran Yaşam & Plan</span>
+          <span id="todayBadge"></span>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-sky-600 via-teal-600 to-amber-500 bg-clip-text text-transparent">
+          Günaydın, Sümeyya
+        </h1>
+        <p id="dailyQuote" class="text-sm text-slate-600 dark:text-slate-300 mt-1 italic"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="shuffleQuote" class="px-3.5 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-xs font-semibold transition">
+          Yeni Söz ↻
+        </button>
+        <button id="themeBtn" class="px-3.5 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 dark:bg-slate-800 text-sky-900 dark:text-slate-200 text-xs font-semibold transition">
+          Tema
+        </button>
+      </div>
+    </header>
+
+    <!-- TÜM HAFTA GÖRÜNEN HAFTA SONU ETKİNLİK HATIRLATMASI -->
+    <section class="rounded-2xl bg-gradient-to-r from-amber-100/90 via-yellow-50 to-emerald-100/80 dark:from-amber-950/60 dark:via-slate-900 dark:to-emerald-950/50 border border-amber-200/80 dark:border-amber-800/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="text-xl shrink-0">🎈</span>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+            Hafta Sonu Hatırlatması (Haftada 1)
+          </p>
+          <p id="weekendBannerText" class="text-sm font-semibold text-slate-900 dark:text-white truncate"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="cycleWeekendIdea" class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-800 text-amber-900 dark:text-amber-200 text-xs font-semibold border border-amber-200 dark:border-slate-700 transition">
+          Fikir Değiştir
+        </button>
+        <button id="toggleWeekendDone" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+          Yapıldı
+        </button>
+      </div>
+    </section>
+
+    <!-- ANA TEK EKRAN IZGARASI -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- SOL KOLON (7): GÖREVLER + MAİL TAKİBİ -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- GÖREVLER -->
+        <section class="rounded-3xl bg-white/90 dark:bg-slate-900/90 border border-sky-100 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-300 flex items-center justify-center text-lg">☀️</span>
+              <div>
+                <h2 class="text-base font-bold">Günün Akışı</h2>
+                <p id="taskStats" class="text-xs text-slate-500">0 / 0 tamamlandı</p>
+              </div>
+            </div>
+            <span id="taskPct" class="text-sm font-extrabold px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300">0%</span>
+          </div>
+
+          <form id="taskForm" class="flex flex-wrap sm:flex-nowrap gap-2">
+            <input id="taskInput" type="text" required placeholder="Bugün neyi halledelim?" class="flex-1 px-4 py-2.5 rounded-2xl bg-sky-50/70 dark:bg-slate-800 border border-sky-200/70 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+            <input id="taskTime" type="time" class="px-3 py-2.5 rounded-2xl bg-sky-50/70 dark:bg-slate-800 border border-sky-200/70 dark:border-slate-700 text-xs" />
+            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition">Ekle</button>
+          </form>
+
+          <ul id="taskList" class="space-y-2"></ul>
+        </section>
+
+        <!-- NAMAZ VAKİTLERİ (ÇORUM) -->
+        <section class="rounded-3xl bg-white/90 dark:bg-slate-900/90 border border-emerald-100 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-lg">🕌</span>
+              <div>
+                <h2 class="text-base font-bold">Namaz Vakitleri · Çorum</h2>
+                <p id="prayerNextLabel" class="text-xs text-slate-500">Hesaplanıyor...</p>
+              </div>
+            </div>
+            <span id="prayerCountdown" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">--:--</span>
+          </div>
+          <div id="prayerGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+        </section>
+
+        <!-- MAİL TAKİBİ -->
+        <section class="rounded-3xl bg-white/90 dark:bg-slate-900/90 border border-indigo-100 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg">✉️</span>
+              <div>
+                <h2 class="text-base font-bold">Mail Takibi</h2>
+                <p class="text-xs text-slate-500">Yanıt bekleyenler ve dönüşler</p>
+              </div>
+            </div>
+            <span id="mailOpenBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300">0 açık</span>
+          </div>
+
+          <form id="mailForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="mailSubject" type="text" required placeholder="Konu / Gönderen" class="sm:col-span-5 px-3.5 py-2.5 rounded-2xl bg-indigo-50/60 dark:bg-slate-800 border border-indigo-200/70 dark:border-slate-700 text-xs" />
+            <select id="mailStatus" class="sm:col-span-4 px-3 py-2.5 rounded-2xl bg-indigo-50/60 dark:bg-slate-800 border border-indigo-200/70 dark:border-slate-700 text-xs">
+              <option value="Yanıt Bekleniyor">Yanıt Bekleniyor</option>
+              <option value="Dönüş Yapılacak">Dönüş Yapılacak</option>
+              <option value="Onay / Evrak">Onay / Evrak</option>
+            </select>
+            <button type="submit" class="sm:col-span-3 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold transition">Ekle</button>
+          </form>
+
+          <div id="mailList" class="space-y-2"></div>
+        </section>
+
+      </div>
+
+      <!-- SAĞ KOLON (5): SU + D VİTAMİNİ + YOGA + HAFTA SONU DETAY -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- SU HATIRLATMASI -->
+        <section class="rounded-3xl bg-gradient-to-br from-cyan-500 to-sky-500 text-white p-5 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-100">Su Hatırlatması</p>
+              <h2 id="waterLabel" class="text-xl font-extrabold">0 / 8 Bardak</h2>
+            </div>
+            <button id="waterAlarmBtn" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-semibold transition">
+              Kapalı
+            </button>
+          </div>
+          <div class="w-full h-3 bg-white/25 rounded-full overflow-hidden">
+            <div id="waterBar" class="h-full bg-amber-200 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="waterMinus" class="w-10 h-10 rounded-2xl bg-white/20 hover:bg-white/30 font-bold text-lg">−</button>
+              <button id="waterPlus" class="px-4 h-10 rounded-2xl bg-white text-sky-700 font-bold text-xs">+1 Bardak</button>
+            </div>
+            <select id="waterInterval" class="px-3 py-2 rounded-2xl bg-white/20 text-white text-xs font-semibold border border-white/30">
+              <option value="30" class="text-slate-800">30 dk</option>
+              <option value="60" selected class="text-slate-800">60 dk</option>
+              <option value="90" class="text-slate-800">90 dk</option>
+              <option value="120" class="text-slate-800">120 dk</option>
+            </select>
+          </div>
+          <p id="waterTimerText" class="text-xs text-cyan-50 hidden"></p>
+        </section>
+
+        <!-- ÇOCUKLARIN D VİTAMİNİ TAKİBİ -->
+        <section class="rounded-3xl bg-white/90 dark:bg-slate-900/90 border border-amber-200/80 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 flex items-center justify-center text-lg">☀️</span>
+              <div>
+                <h2 class="text-base font-bold">Çocukların D Vitamini</h2>
+                <p class="text-xs text-slate-500">Günlük damla / uygulama takibi</p>
+              </div>
+            </div>
+            <span id="vitDBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">0 / 2</span>
+          </div>
+          <div id="vitDList" class="grid grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <!-- YOGA TAKİBİ -->
+        <section class="rounded-3xl bg-gradient-to-br from-rose-50 to-amber-50 dark:from-slate-900 dark:to-slate-800 border border-rose-200/70 dark:border-slate-700 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Yoga Takibi</p>
+              <h2 id="yogaTitle" class="text-base font-bold">Ateş Elementi · 3. Gün</h2>
+            </div>
+            <div class="flex gap-1">
+              <button id="yogaPrev" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 font-bold text-sm">‹</button>
+              <button id="yogaNext" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 font-bold text-sm">›</button>
+            </div>
+          </div>
+          <p id="yogaFocus" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+          <div id="yogaDays" class="flex gap-1.5"></div>
+          <div class="flex items-center justify-between pt-1">
+            <span id="yogaMeta" class="text-xs text-slate-500"></span>
+            <button id="yogaDoneBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition"></button>
+          </div>
+        </section>
+
+        <!-- HAFTA SONU ETKİNLİĞİ SEÇİMİ -->
+        <section class="rounded-3xl bg-white/90 dark:bg-slate-900/90 border border-emerald-200/70 dark:border-slate-800 p-5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Bu Hafta Sonu Planı</h2>
+            <select id="weekendDaySelect" class="text-xs px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 font-semibold">
+              <option value="Cumartesi">Cumartesi</option>
+              <option value="Pazar">Pazar</option>
+            </select>
+          </div>
+          <p id="weekendDesc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+          <button id="weekendToTaskBtn" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+            Hafta Sonu Görevine Ekle
+          </button>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'sumeyya_tek_ekran_v1';
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const QUOTES = [
+      'Bugün her şeyi mükemmel yapmak zorunda değilsin; küçük bir adım bile yeter.',
+      'Dikkatini nereye verirsen, enerjin orada büyür.',
+      'Sakin bir zihin, en zor günün bile en net pusulasıdır.',
+      'Kendine gösterdiğin nezaket, günün geri kalanına da bulaşır.'
+    ];
+
+    const PRAYERS = [
+      { key: 'imsak', label: 'İmsak', time: '06:34' },
+      { key: 'gunes', label: 'Güneş', time: '08:03' },
+      { key: 'ogle', label: 'Öğle', time: '12:46' },
+      { key: 'ikindi', label: 'İkindi', time: '15:08' },
+      { key: 'aksam', label: 'Akşam', time: '17:23' },
+      { key: 'yatsi', label: 'Yatsı', time: '18:45' }
+    ];
+
+    const YOGA = [
+      { day: 1, duration: '15 dk', focus: 'Merkez farkındalığı ve nefesle iç ısıyı uyandırma.' },
+      { day: 2, duration: '20 dk', focus: 'Güneşe selam akışı ve dengeli geçişler.' },
+      { day: 3, duration: '22 dk', focus: 'Savaşçı II ve Sandalye duruşu ile dayanıklılık.' },
+      { day: 4, duration: '18 dk', focus: 'Omurga burguları ile sindirimi ve rahatlamayı destekleme.' },
+      { day: 5, duration: '25 dk', focus: 'Plank ve denge akışıyla odaklanma.' },
+      { day: 6, duration: '20 dk', focus: 'Açıcı duruşlar ve derin nefes.' },
+      { day: 7, duration: '20 dk', focus: 'Toparlanma, yumuşak esneme ve denge.' }
+    ];
+
+    const WEEKEND_IDEAS = [
+      { title: 'Doğa Yürüyüşü & Yaprak Koleksiyonu', desc: 'Açık havada yürüyüp farklı yaprak ve taşları inceleyin.' },
+      { title: 'Evde Mini Mutfak Atölyesi', desc: 'Çocuklarla birlikte kurabiye veya meyveli kase hazırlayın.' },
+      { title: 'Battaniye Çadırı & Masal Saati', desc: 'Salonda çadır kurup birlikte kitap okuyun.' },
+      { title: 'Resim & Hikaye Kartı Günü', desc: 'Haftanın en güzel anını çizip küçük bir hikaye yazın.' }
+    ];
+
+    const defaults = {
+      theme: 'light',
+      quoteIdx: 0,
+      water: 0,
+      waterGoal: 8,
+      waterInterval: 60,
+      tasks: [
+        { id: 1, title: 'Sabah kahvesi ve gün planı', time: '09:00', done: true },
+        { id: 2, title: 'Kısa yürüyüş', time: '16:30', done: false }
+      ],
+      mails: [
+        { id: 1, subject: 'Okul Veli Bilgilendirme', status: 'Onay / Evrak', done: false }
+      ],
+      prayerChecks: {},
+      vitDChecks: {},
+      yogaDay: 3,
+      yogaDone: { 1: true, 2: true },
+      weekendIdx: 0,
+      weekendDay: 'Pazar',
+      weekendDone: false
+    };
+
+    let state = (() => {
+      try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+      catch { return structuredClone(defaults); }
+    })();
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+    document.getElementById('todayBadge').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const applyTheme = () => document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(); save();
+    });
+
+    // Söz
+    const renderQuote = () => {
+      document.getElementById('dailyQuote').textContent = '“' + QUOTES[state.quoteIdx % QUOTES.length] + '”';
+    };
+    document.getElementById('shuffleQuote').addEventListener('click', () => {
+      state.quoteIdx = (state.quoteIdx + 1) % QUOTES.length;
+      renderQuote(); save();
+    });
+
+    // Hafta sonu hatırlatması (tüm hafta görünür)
+    const renderWeekend = () => {
+      const idea = WEEKEND_IDEAS[state.weekendIdx % WEEKEND_IDEAS.length];
+      document.getElementById('weekendDaySelect').value = state.weekendDay;
+      document.getElementById('weekendBannerText').textContent = `${state.weekendDay}: ${idea.title}`;
+      document.getElementById('weekendDesc').textContent = idea.desc;
+      const btn = document.getElementById('toggleWeekendDone');
+      btn.textContent = state.weekendDone ? 'Yapıldı ✓' : 'Yapıldı';
+      btn.className = state.weekendDone
+        ? 'px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-semibold transition'
+        : 'px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition';
+    };
+    document.getElementById('cycleWeekendIdea').addEventListener('click', () => {
+      state.weekendIdx = (state.weekendIdx + 1) % WEEKEND_IDEAS.length;
+      state.weekendDone = false;
+      save(); renderWeekend();
+    });
+    document.getElementById('toggleWeekendDone').addEventListener('click', () => {
+      state.weekendDone = !state.weekendDone;
+      save(); renderWeekend();
+    });
+    document.getElementById('weekendDaySelect').addEventListener('change', (e) => {
+      state.weekendDay = e.target.value;
+      save(); renderWeekend();
+    });
+    document.getElementById('weekendToTaskBtn').addEventListener('click', () => {
+      const idea = WEEKEND_IDEAS[state.weekendIdx % WEEKEND_IDEAS.length];
+      state.tasks.unshift({ id: Date.now(), title: `${state.weekendDay} Etkinliği: ${idea.title}`, time: '11:00', done: false });
+      save(); renderTasks();
+    });
+
+    // Görevler
+    const renderTasks = () => {
+      const ul = document.getElementById('taskList');
+      ul.innerHTML = '';
+      const done = state.tasks.filter(t => t.done).length;
+      const pct = state.tasks.length ? Math.round((done / state.tasks.length) * 100) : 0;
+      document.getElementById('taskStats').textContent = `${done} / ${state.tasks.length} tamamlandı`;
+      document.getElementById('taskPct').textContent = `${pct}%`;
+
+      state.tasks.forEach(t => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-sky-50/60 dark:bg-slate-800/80 border border-sky-100 dark:border-slate-700';
+        li.innerHTML = `
+          <button class="flex items-center gap-3 text-left flex-1 min-w-0">
+            <span class="w-5 h-5 rounded-lg border-2 flex items-center justify-center text-xs ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-sky-300'}">${t.done ? '✓' : ''}</span>
+            <span class="text-sm truncate ${t.done ? 'line-through text-slate-400' : 'font-medium'}">${t.title}</span>
+            ${t.time ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white dark:bg-slate-700 text-slate-500">${t.time}</span>` : ''}
+          </button>
+          <button class="del text-slate-400 hover:text-rose-500 text-sm px-1">✕</button>
+        `;
+        li.querySelector('button').addEventListener('click', () => { t.done = !t.done; save(); renderTasks(); });
+        li.querySelector('.del').addEventListener('click', () => { state.tasks = state.tasks.filter(x => x.id !== t.id); save(); renderTasks(); });
+        ul.appendChild(li);
+      });
+    };
+    document.getElementById('taskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('taskInput');
+      const time = document.getElementById('taskTime').value;
+      state.tasks.unshift({ id: Date.now(), title: input.value.trim(), time, done: false });
+      input.value = ''; save(); renderTasks();
+    });
+
+    // Namaz vakitleri
+    const renderPrayers = () => {
+      const grid = document.getElementById('prayerGrid');
+      const checks = state.prayerChecks[todayStr] || {};
+      grid.innerHTML = '';
+
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      let next = null, best = Infinity;
+      PRAYERS.forEach(p => {
+        const [h, m] = p.time.split(':').map(Number);
+        const diff = (h * 60 + m) - nowMins;
+        if (diff > 0 && diff < best) { best = diff; next = { ...p, diff }; }
+      });
+      if (!next) {
+        const [h, m] = PRAYERS[0].time.split(':').map(Number);
+        next = { ...PRAYERS[0], diff: (1440 - nowMins) + (h * 60 + m) };
+      }
+      document.getElementById('prayerNextLabel').textContent = `Sıradaki: ${next.label}`;
+      document.getElementById('prayerCountdown').textContent = `${Math.floor(next.diff / 60)} sa ${next.diff % 60} dk`;
+
+      PRAYERS.forEach(p => {
+        const done = !!checks[p.key];
+        const b = document.createElement('button');
+        b.className = `p-2.5 rounded-2xl border text-left transition ${done ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50/60 dark:bg-slate-800 border-emerald-100 dark:border-slate-700'}`;
+        b.innerHTML = `<div class="text-[11px] opacity-80">${p.label} ${done ? '✓' : ''}</div><div class="text-sm font-bold">${p.time}</div>`;
+        b.addEventListener('click', () => {
+          state.prayerChecks[todayStr] = { ...checks, [p.key]: !done };
+          save(); renderPrayers();
+        });
+        grid.appendChild(b);
+      });
+    };
+
+    // Mail takibi
+    const renderMails = () => {
+      const box = document.getElementById('mailList');
+      box.innerHTML = '';
+      document.getElementById('mailOpenBadge').textContent = `${state.mails.filter(m => !m.done).length} açık`;
+      const colors = {
+        'Yanıt Bekleniyor': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
+        'Dönüş Yapılacak': 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200',
+        'Onay / Evrak': 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200'
+      };
+      state.mails.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-indigo-50/50 dark:bg-slate-800/80 border border-indigo-100 dark:border-slate-700';
+        row.innerHTML = `
+          <button class="flex items-center gap-2.5 flex-1 min-w-0 text-left">
+            <span class="w-5 h-5 rounded-lg border-2 flex items-center justify-center text-xs ${m.done ? 'bg-indigo-500 border-indigo-500 text-white' : 'border-indigo-300'}">${m.done ? '✓' : ''}</span>
+            <span class="text-xs font-semibold truncate ${m.done ? 'line-through text-slate-400' : ''}">${m.subject}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${colors[m.status] || ''}">${m.status}</span>
+          </button>
+          <button class="del text-slate-400 hover:text-rose-500 text-xs px-1">✕</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => { m.done = !m.done; save(); renderMails(); });
+        row.querySelector('.del').addEventListener('click', () => { state.mails = state.mails.filter(x => x.id !== m.id); save(); renderMails(); });
+        box.appendChild(row);
+      });
+    };
+    document.getElementById('mailForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const subj = document.getElementById('mailSubject');
+      state.mails.unshift({ id: Date.now(), subject: subj.value.trim(), status: document.getElementById('mailStatus').value, done: false });
+      subj.value = ''; save(); renderMails();
+    });
+
+    // Su hatırlatması
+    let alarmInt = null, tickInt = null, nextAt = null;
+    const renderWater = () => {
+      const pct = Math.min(100, Math.round((state.water / state.waterGoal) * 100));
+      document.getElementById('waterLabel').textContent = `${state.water} / ${state.waterGoal} Bardak`;
+      document.getElementById('waterBar').style.width = pct + '%';
+      document.getElementById('waterInterval').value = String(state.waterInterval);
+    };
+    const triggerWaterAlert = () => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        o.frequency.value = 740;
+        o.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.25);
+      } catch {}
+      const msg = '💧 Su içme vakti Sümeyya! Bir bardak su ile tazelen.';
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('Su Hatırlatması', { body: msg });
+      else alert(msg);
+    };
+    const startWaterAlarm = () => {
+      clearInterval(alarmInt); clearInterval(tickInt);
+      const mins = Number(document.getElementById('waterInterval').value) || 60;
+      state.waterInterval = mins; save();
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      const ms = mins * 60000;
+      nextAt = Date.now() + ms;
+      alarmInt = setInterval(() => { triggerWaterAlert(); nextAt = Date.now() + ms; }, ms);
+      tickInt = setInterval(() => {
+        const rem = Math.max(0, Math.floor((nextAt - Date.now()) / 1000));
+        const el = document.getElementById('waterTimerText');
+        el.classList.remove('hidden');
+        el.textContent = `Sonraki hatırlatma: ${Math.floor(rem / 60)} dk ${String(rem % 60).padStart(2, '0')} sn`;
+      }, 1000);
+      document.getElementById('waterAlarmBtn').textContent = 'Açık';
+    };
+    const stopWaterAlarm = () => {
+      clearInterval(alarmInt); clearInterval(tickInt); alarmInt = null; nextAt = null;
+      document.getElementById('waterAlarmBtn').textContent = 'Kapalı';
+      document.getElementById('waterTimerText').classList.add('hidden');
+    };
+    document.getElementById('waterPlus').addEventListener('click', () => { state.water++; save(); renderWater(); if (alarmInt) startWaterAlarm(); });
+    document.getElementById('waterMinus').addEventListener('click', () => { if (state.water > 0) state.water--; save(); renderWater(); });
+    document.getElementById('waterAlarmBtn').addEventListener('click', () => alarmInt ? stopWaterAlarm() : startWaterAlarm());
+    document.getElementById('waterInterval').addEventListener('change', () => { if (alarmInt) startWaterAlarm(); });
+
+    // Çocukların D vitamini
+    const renderVitD = () => {
+      const box = document.getElementById('vitDList');
+      const dayChecks = state.vitDChecks[todayStr] || { child1: false, child2: false };
+      const kids = [
+        { key: 'child1', name: '1. Çocuk' },
+        { key: 'child2', name: '2. Çocuk' }
+      ];
+      const doneCount = kids.filter(k => dayChecks[k.key]).length;
+      document.getElementById('vitDBadge').textContent = `${doneCount} / 2`;
+      box.innerHTML = '';
+      kids.forEach(k => {
+        const done = !!dayChecks[k.key];
+        const b = document.createElement('button');
+        b.className = `p-3 rounded-2xl border text-left transition ${done ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50/70 dark:bg-slate-800 border-amber-200 dark:border-slate-700'}`;
+        b.innerHTML = `<div class="text-xs font-bold">${k.name}</div><div class="text-[11px] opacity-90 mt-0.5">${done ? 'Verildi ✓' : 'Bekliyor'}</div>`;
+        b.addEventListener('click', () => {
+          state.vitDChecks[todayStr] = { ...dayChecks, [k.key]: !done };
+          save(); renderVitD();
+        });
+        box.appendChild(b);
+      });
+    };
+
+    // Yoga takibi
+    const renderYoga = () => {
+      const cur = YOGA.find(y => y.day === state.yogaDay) || YOGA[2];
+      const done = !!state.yogaDone[cur.day];
+      document.getElementById('yogaTitle').textContent = `Ateş Elementi · ${cur.day}. Gün`;
+      document.getElementById('yogaFocus').textContent = cur.focus;
+      document.getElementById('yogaMeta').textContent = `${cur.duration} · ${Object.values(state.yogaDone).filter(Boolean).length}/7 gün`;
+      const btn = document.getElementById('yogaDoneBtn');
+      btn.textContent = done ? 'Tamamlandı ✓' : 'Tamamlandı';
+      btn.className = done ? 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white' : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white';
+
+      const row = document.getElementById('yogaDays');
+      row.innerHTML = '';
+      YOGA.forEach(y => {
+        const b = document.createElement('button');
+        const active = y.day === state.yogaDay;
+        const isDone = !!state.yogaDone[y.day];
+        b.textContent = isDone ? '✓' : y.day;
+        b.className = `flex-1 h-8 rounded-lg text-xs font-bold ${active ? 'bg-rose-500 text-white' : isDone ? 'bg-emerald-500 text-white' : 'bg-white dark:bg-slate-700'}`;
+        b.addEventListener('click', () => { state.yogaDay = y.day; save(); renderYoga(); });
+        row.appendChild(b);
+      });
+    };
+    document.getElementById('yogaPrev').addEventListener('click', () => { state.yogaDay = state.yogaDay > 1 ? state.yogaDay - 1 : 7; save(); renderYoga(); });
+    document.getElementById('yogaNext').addEventListener('click', () => { state.yogaDay = state.yogaDay < 7 ? state.yogaDay + 1 : 1; save(); renderYoga(); });
+    document.getElementById('yogaDoneBtn').addEventListener('click', () => { state.yogaDone[state.yogaDay] = !state.yogaDone[state.yogaDay]; save(); renderYoga(); });
+
+    applyTheme();
+    renderQuote();
+    renderWeekend();
+    renderTasks();
+    renderPrayers();
+    renderMails();
+    renderWater();
+    renderVitD();
+    renderYoga();
+    setInterval(renderPrayers, 60000);
+  </script>
+</body>
+</html>
